@@ -4,6 +4,8 @@ package cl.duoc.mpazneb.ui.navigation
 object Rutas {
     const val BIENVENIDA = "bienvenida"
     const val LOGIN = "login"
+
+    const val REGISTRO = "registro"
     const val CODIGO = "codigo"
 
     const val CATALOGO = "admin/catalogo"
@@ -15,6 +17,10 @@ object Rutas {
     const val RESULTADOS = "asistente/resultados/{asignacionId}"
 
     const val SESION = "estudiante/sesion/{asignacionId}"
+
+    const val PERFIL = "perfil"
+
+    const val USUARIOS = "usuarios"
 
     /** id = 0 significa "actividad nueva". */
     fun editorActividad(id: Long) = "admin/actividad/$id"

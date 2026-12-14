@@ -53,6 +53,8 @@ fun CatalogoScreen(
     onNueva: () -> Unit,
     onEditar: (Long) -> Unit,
     onSalir: () -> Unit,
+    onPerfil: () -> Unit,
+    onUsuarios: () -> Unit,
     vm: CatalogoViewModel = viewModel(factory = CatalogoViewModel.Factory)
 ) {
     val estado by vm.estado.collectAsStateWithLifecycle()
@@ -82,7 +84,19 @@ fun CatalogoScreen(
         titulo = "Catálogo · ${estado.alias}",
         onCerrarSesion = vm::cerrarSesion,
         acciones = {
-            TextButton(onClick = onNueva) { Text("Nueva", color = Color.White) }
+            if (estado.esUtp) {
+                TextButton(onClick = onUsuarios) {
+                    Text("Usuarios", color = Color.White)
+                }
+            }
+
+            TextButton(onClick = onPerfil) {
+                Text("Mi perfil", color = Color.White)
+            }
+
+            TextButton(onClick = onNueva) {
+                Text("Nueva", color = Color.White)
+            }
         }
     ) { padding ->
         if (estado.cargando) {

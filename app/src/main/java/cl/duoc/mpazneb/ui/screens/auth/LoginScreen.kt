@@ -60,11 +60,13 @@ import cl.duoc.mpazneb.ui.theme.RojoErrorFondo
 import cl.duoc.mpazneb.ui.theme.RojoErrorTexto
 import cl.duoc.mpazneb.viewmodel.LoginViewModel
 import kotlin.math.roundToInt
+import androidx.compose.material3.TextButton
 
 @Composable
 fun LoginScreen(
     onIngresado: (Rol) -> Unit,
     onVolver: () -> Unit,
+    onRegistro: () -> Unit,
     vm: LoginViewModel = viewModel(factory = LoginViewModel.Factory)
 ) {
     val estado by vm.estado.collectAsStateWithLifecycle()
@@ -164,9 +166,18 @@ fun LoginScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
+
+                        TextButton(
+                            onClick = onRegistro,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("¿No tienes cuenta? Crear cuenta docente")
+                        }
+
                         Text(
                             "3 intentos fallidos bloquean el ingreso por 1 minuto.",
-                            style = MaterialTheme.typography.bodySmall, color = Grafito,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Grafito,
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         )
                     }

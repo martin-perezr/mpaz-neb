@@ -3,8 +3,10 @@ package cl.duoc.mpazneb.model
 // Room guarda los enum como texto (su nombre) sin necesidad de convertidores.
 
 enum class Rol(val etiqueta: String) {
-    ADMIN("Docente / UTP"),
-    ASISTENTE("Asistente de aula")
+    ADMIN("UTP"),
+    DOCENTE("Docente"),
+    ASISTENTE("Asistente de aula"),
+    ESTUDIANTE("Estudiante")
 }
 
 enum class Modulo(val etiqueta: String) {

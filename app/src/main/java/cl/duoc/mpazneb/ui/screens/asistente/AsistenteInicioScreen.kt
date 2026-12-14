@@ -35,23 +35,30 @@ import cl.duoc.mpazneb.utils.etiquetaDificultad
 import cl.duoc.mpazneb.utils.formatoFecha
 import cl.duoc.mpazneb.viewmodel.AsistenteUiState
 import cl.duoc.mpazneb.viewmodel.AsistenteViewModel
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun AsistenteInicioScreen(
     onAsignar: (Long) -> Unit,
     onResultados: (Long) -> Unit,
     onSalir: () -> Unit,
+    onPerfil: () -> Unit,
     vm: AsistenteViewModel = viewModel(factory = AsistenteViewModel.Factory)
 ) {
     val estado by vm.estado.collectAsStateWithLifecycle()
     LaunchedEffect(estado.sinPermiso) { if (estado.sinPermiso) onSalir() }
     LaunchedEffect(estado.sesionCerrada) { if (estado.sesionCerrada) onSalir() }
 
-    MarcoAdulto(titulo = "Asistente · ${estado.alias}", onCerrarSesion = vm::cerrarSesion) { padding ->
-        if (estado.cargando) {
-            Cargando(Modifier.padding(padding))
-            return@MarcoAdulto
+    MarcoAdulto(
+        titulo = "Asistente · ${estado.alias}",
+        onCerrarSesion = vm::cerrarSesion,
+        acciones = {
+            TextButton(onClick = onPerfil) {
+                Text("Mi perfil", color = Color.White)
+            }
         }
+    ) { padding ->
         val expandida = rememberTamanoVentana() == TamanoVentana.EXPANDIDA
         if (expandida) {
             Row(Modifier.fillMaxSize().padding(padding).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {

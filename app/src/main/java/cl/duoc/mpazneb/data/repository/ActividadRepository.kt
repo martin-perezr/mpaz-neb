@@ -277,8 +277,12 @@ class ActividadRepository(
     /** Regla de negocio: solo administración modifica actividades. */
     private suspend fun exigirAdmin(): String? {
         val sesion = auth.sesionActual.first()
-        if (sesion?.rol == Rol.ADMIN) return null
-        return "Solo la administración pedagógica puede modificar actividades."
+
+        if (sesion?.rol == Rol.ADMIN || sesion?.rol == Rol.DOCENTE) {
+            return null
+        }
+
+        return "Solo UTP o los docentes pueden gestionar actividades."
     }
 }
 

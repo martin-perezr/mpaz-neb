@@ -20,7 +20,11 @@ class AppContainer(context: Context) {
 
     val openLibraryRepository = OpenLibraryRepository(OpenLibraryClient.servicio)
 
-    val authRepository = AuthRepository(db.usuarioDao(), sesion)
+    val authRepository = AuthRepository(
+        db.usuarioDao(),
+        sesion,
+        api = apiService
+    )
     val actividadRepository = ActividadRepository(
         db.actividadDao(), authRepository, apiService
     )

@@ -29,7 +29,10 @@ data class CatalogoUiState(
     val mensaje: String? = null,
     val mensajeEsError: Boolean = false,
     val sinPermiso: Boolean = false,
-    val sesionCerrada: Boolean = false
+    val sesionCerrada: Boolean = false,
+    val eliminarPendienteId: Long? = null,
+    val eliminarPendienteNombre: String = "",
+    val esUtp: Boolean = false,
 ) {
     /** El filtro ocurre aquí, sobre la lista que ya llegó de Room. */
     val visibles: List<ActividadConConteo>
@@ -53,11 +56,23 @@ class CatalogoViewModel(
     init {
         viewModelScope.launch {
             val sesion = auth.sesionActual.first()
-            if (sesion == null || sesion.rol != Rol.ADMIN) {
+            if (sesion == null ||
+                (sesion.rol != Rol.ADMIN && sesion.rol != Rol.DOCENTE)) {
                 _estado.update { it.copy(cargando = false, sinPermiso = true) }
                 return@launch
             }
-            _estado.update { it.copy(alias = sesion.alias) }
+            _estado.update {
+                it.copy(
+                    alias = sesion.alias,
+                    esUtp = sesion.rol == Rol.ADMIN
+                )
+            }
+            when (val sync = actividades.sincronizarCatalogoRemoto()) {
+                is ResultadoAccion.Error -> _estado.update {
+                    it.copy(mensaje = sync.mensaje, mensajeEsError = true)
+                }
+                else -> Unit
+            }
             actividades.catalogo().collect { lista ->
                 _estado.update { it.copy(cargando = false, todas = lista) }
             }
@@ -84,6 +99,36 @@ class CatalogoViewModel(
     }
 
     fun cerrarMensaje() = _estado.update { it.copy(mensaje = null) }
+
+    fun solicitarEliminar(id: Long, nombre: String) =
+        _estado.update { it.copy(eliminarPendienteId = id, eliminarPendienteNombre = nombre) }
+
+    fun cancelarEliminar() =
+        _estado.update { it.copy(eliminarPendienteId = null, eliminarPendienteNombre = "") }
+
+    fun confirmarEliminar() {
+        val id = _estado.value.eliminarPendienteId ?: return
+        viewModelScope.launch {
+            when (val resultado = actividades.eliminarBorrador(id)) {
+                is ResultadoAccion.Exito -> _estado.update {
+                    it.copy(
+                        eliminarPendienteId = null,
+                        eliminarPendienteNombre = "",
+                        mensaje = "Borrador eliminado del servidor y de esta tablet.",
+                        mensajeEsError = false,
+                    )
+                }
+                is ResultadoAccion.Error -> _estado.update {
+                    it.copy(
+                        eliminarPendienteId = null,
+                        eliminarPendienteNombre = "",
+                        mensaje = resultado.mensaje,
+                        mensajeEsError = true,
+                    )
+                }
+            }
+        }
+    }
 
     fun cerrarSesion() {
         viewModelScope.launch {

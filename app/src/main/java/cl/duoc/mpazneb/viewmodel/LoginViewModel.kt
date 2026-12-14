@@ -70,6 +70,15 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
                         cargando = false, mensaje = "Demasiados intentos. Espera ${resultado.segundos} segundos.",
                         intentosFallidos = it.intentosFallidos + 1
                     )
+                    ResultadoLogin.ErrorConexion -> it.copy(
+                        cargando = false,
+                        mensaje = "No se pudo conectar al servidor. Intenta nuevamente."
+                    )
+
+                    is ResultadoLogin.ErrorServidor -> it.copy(
+                        cargando = false,
+                        mensaje = resultado.mensaje
+                    )
                 }
             }
         }

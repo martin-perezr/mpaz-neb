@@ -20,12 +20,16 @@ class AppContainer(context: Context) {
 
     val openLibraryRepository = OpenLibraryRepository(OpenLibraryClient.servicio)
 
-    val authRepository = AuthRepository(db.usuarioDao(), sesion)
+    val authRepository = AuthRepository(
+        db.usuarioDao(),
+        sesion,
+        api = apiService
+    )
     val actividadRepository = ActividadRepository(
         db.actividadDao(), authRepository, apiService
     )
     val asignacionRepository = AsignacionRepository(
-        db.asignacionDao(), db.actividadDao(), authRepository, apiService
+        db.asignacionDao(), authRepository, actividadRepository, apiService
     )
     val almacenImagenes = AlmacenImagenes(context)
 }

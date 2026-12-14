@@ -23,6 +23,9 @@ import cl.duoc.mpazneb.ui.screens.auth.BienvenidaScreen
 import cl.duoc.mpazneb.ui.screens.auth.LoginScreen
 import cl.duoc.mpazneb.ui.screens.estudiante.CodigoScreen
 import cl.duoc.mpazneb.ui.screens.estudiante.SesionEstudianteScreen
+import cl.duoc.mpazneb.ui.screens.auth.RegistroScreen
+import cl.duoc.mpazneb.ui.screens.auth.PerfilScreen
+import cl.duoc.mpazneb.ui.screens.admin.UsuariosScreen
 
 /** Vuelve a Bienvenida borrando todo el historial (al salir o al terminar una sesión). */
 private fun NavHostController.irABienvenida() = navigate(Rutas.BIENVENIDA) {
@@ -48,10 +51,38 @@ fun MpazNavHost(nav: NavHostController = rememberNavController()) {
         composable(Rutas.LOGIN) {
             LoginScreen(
                 onIngresado = { rol ->
-                    val destino = if (rol == Rol.ADMIN) Rutas.CATALOGO else Rutas.ASISTENTE_INICIO
-                    nav.navigate(destino) { popUpTo(Rutas.BIENVENIDA) }
+                    val destino = when (rol) {
+                        Rol.ADMIN, Rol.DOCENTE -> Rutas.CATALOGO
+                        Rol.ASISTENTE -> Rutas.ASISTENTE_INICIO
+                        Rol.ESTUDIANTE -> Rutas.CODIGO
+                    }
+                    nav.navigate(destino) {
+                        popUpTo(Rutas.BIENVENIDA)
+                    }
                 },
+                onVolver = { nav.popBackStack() },
+                onRegistro = {
+                    nav.navigate(Rutas.REGISTRO)
+                }
+            )
+        }
+        composable(Rutas.REGISTRO) {
+            RegistroScreen(
                 onVolver = { nav.popBackStack() }
+            )
+        }
+        composable(Rutas.PERFIL) {
+            PerfilScreen(
+                onVolver = {
+                    nav.popBackStack()
+                }
+            )
+        }
+        composable(Rutas.USUARIOS) {
+            UsuariosScreen(
+                onVolver = {
+                    nav.popBackStack()
+                }
             )
         }
         composable(Rutas.CODIGO) {
@@ -67,7 +98,9 @@ fun MpazNavHost(nav: NavHostController = rememberNavController()) {
             CatalogoScreen(
                 onNueva = { nav.navigate(Rutas.editorActividad(0)) },
                 onEditar = { id -> nav.navigate(Rutas.editorActividad(id)) },
-                onSalir = { nav.irABienvenida() }
+                onSalir = { nav.irABienvenida() },
+                onPerfil = { nav.navigate(Rutas.PERFIL) },
+                onUsuarios = { nav.navigate(Rutas.USUARIOS) }
             )
         }
         composable(
@@ -84,7 +117,7 @@ fun MpazNavHost(nav: NavHostController = rememberNavController()) {
                 },
                 onEditarPregunta = { preguntaId -> nav.navigate(Rutas.editorPregunta(actividadId, preguntaId)) },
                 onNuevaPregunta = { nav.navigate(Rutas.editorPregunta(actividadId, 0)) },
-                onVolver = { nav.popBackStack() }
+                onVolver = { nav.popBackStack() },
             )
         }
         composable(
@@ -106,7 +139,10 @@ fun MpazNavHost(nav: NavHostController = rememberNavController()) {
             AsistenteInicioScreen(
                 onAsignar = { id -> nav.navigate(Rutas.asignar(id)) },
                 onResultados = { id -> nav.navigate(Rutas.resultados(id)) },
-                onSalir = { nav.irABienvenida() }
+                onSalir = { nav.irABienvenida() },
+                onPerfil = {
+                    nav.navigate(Rutas.PERFIL)
+                }
             )
         }
         composable(
